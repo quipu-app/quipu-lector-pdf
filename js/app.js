@@ -105,10 +105,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     await window.QuipuVisor.loadFromBytes(bytes, name, savedAnnotations, startPage);
   }
 
-  async function handleFileSelected(file) {
-    if (!file || file.type !== 'application/pdf') return;
+    async function handleFileSelected(file) {
+    if (!file) return;
+    const esPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!esPdf) return;
     const buffer = await file.arrayBuffer();
     await openDocumentBytes(new Uint8Array(buffer), file.name);
+  }
+
+  // Abrir PDF cuando Windows lanza la app con "Abrir con" o con doble clic
+  if ('launchQueue' in window) {
+    window.launchQueue.setConsumer(async (parametrosDeLanzamiento) => {
+      if (!parametrosDeLanzamiento.files || parametrosDeLanzamiento.files.length === 0) return;
+      const manejadorDeArchivo = parametrosDeLanzamiento.files[0];
+      const archivo = await manejadorDeArchivo.getFile();
+      await handleFileSelected(archivo);
+    });
   }
 
   // Abrir PDF desde dispositivo
