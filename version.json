@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
-  "fecha": "2026-11-16",
-  "notas": "Lanzamiento inicial del lector de PDF Quipu"
+  "version": "1.0.1",
+  "fecha": "2026-11-28",
+  "notas": "Abre directamente el PDF elegido con Abrir con o doble clic"
 }
