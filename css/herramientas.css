@@ -393,6 +393,7 @@
   flex-direction: column;
   gap: 8px;
   min-height: 150px;
+  flex-shrink: 0; /* que la lista no se achique y se encime con el aviso de arrastrar */
 }
 
 .lib-item {
@@ -431,6 +432,10 @@
 }
 /* Arrastrar varios PDFs a una carpeta */
 .aviso-arrastrar {
+  position: sticky; /* queda fijo abajo de la ventana mientras scrolleás */
+  bottom: 0;
+  z-index: 2;
+  flex-shrink: 0;
   margin-top: 10px;
   padding: 10px 12px;
   text-align: center;
@@ -442,6 +447,13 @@
   background: #FFFFFF;
 }
 
+/* En celulares y tablets no se puede arrastrar: el aviso aparece solo cuando hay un mensaje */
+@media (pointer: coarse) {
+  .aviso-arrastrar:not(.con-mensaje) {
+    display: none;
+  }
+}
+
 .modal-card.arrastrando {
   outline: 4px dashed var(--quipu-blue, #3B5E94);
   outline-offset: -10px;
@@ -450,6 +462,74 @@
 .modal-card.arrastrando .aviso-arrastrar {
   background: #B4DDF0;
   border-color: var(--ink);
+}
+
+/* Vista en cuadrícula (como Drive) */
+.lib-item-icono {
+  flex-shrink: 0;
+}
+
+.library-list.vista-cuadricula {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.vista-cuadricula .lib-item {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px;
+}
+
+.vista-cuadricula .lib-item-main {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.vista-cuadricula .lib-item-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 110px;
+  font-size: 2.6rem;
+  background: #EAF4FA;
+  border: 2px solid rgba(13, 17, 23, 0.15);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vista-cuadricula .lib-item-icono img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  background: #FFFFFF;
+}
+
+.vista-cuadricula .lib-item-title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.vista-cuadricula .lib-item-meta {
+  font-size: 0.68rem;
+}
+
+.vista-cuadricula .btn-row {
+  justify-content: flex-end;
+}
+
+.vista-cuadricula .icon-btn {
+  min-width: 26px;
+  height: 26px;
+  font-size: 0.78rem;
 }
 .lib-empty {
   text-align: center;
