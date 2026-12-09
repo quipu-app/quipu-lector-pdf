@@ -58,12 +58,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.QuipuCartuchera.init();
   await window.QuipuUpdater.init();
 
-  // Inicializar Google Drive Sync
+    // Inicializar Google Drive Sync
   const btnConnectDrive = document.getElementById('btnConnectDrive');
   const btnSyncDrive = document.getElementById('btnSyncDrive');
   const driveStatusText = document.getElementById('driveStatusText');
 
-    if (window.QuipuDrive) {
+  if (window.QuipuDrive) {
     window.QuipuDrive.init((connected) => {
       if (connected) {
         driveStatusText.textContent = '☁️ Drive: Conectado';
@@ -79,19 +79,51 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     btnConnectDrive.addEventListener('click', () => window.QuipuDrive.signIn());
 
-    btnSyncDrive.addEventListener('click', async () => {
-      try {
-        driveStatusText.textContent = '🔄 Sincronizando...';
-        await window.QuipuDrive.syncAll();
-        driveStatusText.textContent = '✅ Sincronizado con Drive';
-        await renderLibraryView();
-      } catch (err) {
-        console.error(err);
-        driveStatusText.textContent = window.QuipuDrive.isConnected()
-          ? '⚠️ Error al sincronizar: ' + (err && err.message ? err.message : err)
-          : '⚠️ La sesión de Google venció: volvé a conectar';
+    btnSyncDrive.addEventListener('click', () => sincronizarConDrive());
+  }
+
+  // Sincroniza con Drive. Si ya hay una sincronización en curso, deja otra anotada para cuando termine.
+  let sincronizando = false;
+  let sincronizarOtraVez = false;
+
+  async function sincronizarConDrive() {
+    if (!window.QuipuDrive || !window.QuipuDrive.isConnected()) return;
+    if (sincronizando) {
+      sincronizarOtraVez = true;
+      return;
+    }
+    sincronizando = true;
+    try {
+      driveStatusText.textContent = '🔄 Sincronizando...';
+      await window.QuipuDrive.syncAll();
+      driveStatusText.textContent = '✅ Sincronizado con Drive';
+      await traerCambiosAlPdfAbierto();
+      await renderLibraryView();
+    } catch (err) {
+      console.error(err);
+      driveStatusText.textContent = window.QuipuDrive.isConnected()
+        ? '⚠️ Error al sincronizar: ' + (err && err.message ? err.message : err)
+        : '⚠️ La sesión de Google venció: volvé a conectar';
+    } finally {
+      sincronizando = false;
+      if (sincronizarOtraVez) {
+        sincronizarOtraVez = false;
+        sincronizarConDrive();
       }
-    });
+    }
+  }
+
+  // Si el PDF abierto recibió resaltados de otro equipo, se suman a lo que se ve en pantalla
+  async function traerCambiosAlPdfAbierto() {
+    if (!currentDocId || !window.QuipuStorage.getAllDocuments) return;
+    const todos = await window.QuipuStorage.getAllDocuments();
+    const guardado = todos.find((d) => d.id === currentDocId);
+    if (!guardado) return;
+    const visor = window.QuipuVisor;
+    visor.state.annotations = window.QuipuDrive.fusionarAnotaciones(
+      guardado.annotations, visor.state.annotations, true // lo de la pantalla cuenta como lo más nuevo
+    );
+    window.QuipuCartuchera.redrawPage(visor.state.currentPage);
   }
 
   async function openDocumentBytes(bytes, name, savedAnnotations = null, startPage = 1, docMeta = null) {
