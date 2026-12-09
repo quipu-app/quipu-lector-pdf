@@ -18,7 +18,7 @@
 
   <link rel="stylesheet" href="css/carcasa.css?v=2">
   <link rel="stylesheet" href="css/pantalla.css?v=2">
-  <link rel="stylesheet" href="css/herramientas.css?v=4">
+  <link rel="stylesheet" href="css/herramientas.css?v=5">
 </head>
 <body>
 
@@ -224,6 +224,7 @@
         <div class="folder-toolbar">
           <div id="folderBreadcrumb" class="folder-breadcrumb">🏠 Inicio</div>
           <div class="btn-row">
+            <button id="btnCambiarVista" type="button" class="icon-btn" title="Ver como cuadrícula">▦</button>
             <button id="btnNewFolder" type="button" class="pill-btn pill-yellow">📁+ Nueva subcarpeta</button>
             <button id="btnAgregarPdfs" type="button" class="pill-btn pill-primary">📥 Agregar PDFs</button>
             <button id="btnSaveHere" type="button" class="pill-btn pill-green hidden">💾 Guardar PDF acá</button>
@@ -305,7 +306,7 @@
   <script src="js/paginas-manager.js?v=2"></script>
   <script src="js/exportar-pdf.js?v=2"></script>
   <script src="js/actualizador.js?v=2"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/app.js?v=5"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
