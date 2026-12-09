@@ -381,6 +381,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const esCuadricula = vistaBiblioteca === 'cuadricula';
     btnCambiarVista.textContent = esCuadricula ? '☰' : '▦';
     btnCambiarVista.title = esCuadricula ? 'Ver como lista' : 'Ver como cuadrícula';
+    btnCambiarVista.textContent = esCuadricula ? '☰ Lista' : '▦ Cuadrícula';
   }
   actualizarBotonVista();
 
@@ -530,7 +531,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="lib-item-main">
           <span class="lib-item-icono" data-doc="${doc.id}">📄</span>
           <div>
-            <div class="lib-item-title">${doc.fileName}</div>
+            <div class="lib-item-title" title="${doc.fileName}">${doc.fileName}</div>
             <div class="lib-item-meta">Guardado: ${doc.updatedAt}</div>
           </div>
         </div>
