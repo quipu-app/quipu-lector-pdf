@@ -1,5 +1,5 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "fecha": "2026-12-09",
-  "notas": "Arrastrá o agregá varios PDFs juntos dentro de una carpeta"
+  "notas": "Vista en cuadrícula con miniaturas y orden natural en las carpetas"
 }
