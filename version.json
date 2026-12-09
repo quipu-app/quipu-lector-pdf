@@ -1,5 +1,5 @@
 {
-  "version": "1.0.1",
-  "fecha": "2026-11-28",
-  "notas": "Abre directamente el PDF elegido con Abrir con o doble clic"
+  "version": "1.0.2",
+  "fecha": "2026-12-09",
+  "notas": "Arrastrá o agregá varios PDFs juntos dentro de una carpeta"
 }
