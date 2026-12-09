@@ -463,7 +463,19 @@
   background: #B4DDF0;
   border-color: var(--ink);
 }
+/* Nombres largos: que se corten con "…" dentro de la tarjeta en vez de estirarla */
+#libraryModal .modal-body {
+  overflow-x: hidden;
+}
 
+.lib-item {
+  min-width: 0;
+}
+
+.lib-item-main > div {
+  flex: 1;
+  min-width: 0;
+}
 /* Vista en cuadrícula (como Drive) */
 .lib-item-icono {
   flex-shrink: 0;
@@ -516,6 +528,7 @@
   font-size: 0.82rem;
   line-height: 1.2;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .vista-cuadricula .lib-item-meta {
