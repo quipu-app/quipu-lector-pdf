@@ -89,7 +89,6 @@ window.QuipuCartuchera = (() => {
     toolState.currentStroke = {
       id: 'tr_' + Date.now() + '_' + Math.floor(Math.random() * 100000),
       type: tool, // 'highlight', 'underline', 'pen', 'recall'
-      type: tool, // 'highlight', 'underline', 'pen', 'recall'
       color: toolState.color,
       size: tool === 'highlight' ? Math.max(toolState.size * 3, 18) : toolState.size,
       points: [pt]
