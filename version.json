@@ -1,5 +1,5 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "fecha": "2026-12-09",
-  "notas": "Vista en cuadrícula con miniaturas y orden natural en las carpetas"
+  "notas": "Nombres largos se cortan dentro de la tarjeta y botón de vista más visible"
 }
