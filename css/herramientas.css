@@ -429,7 +429,28 @@
   font-size: 0.75rem;
   color: #526477;
 }
+/* Arrastrar varios PDFs a una carpeta */
+.aviso-arrastrar {
+  margin-top: 10px;
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #2C4875;
+  border: 2.5px dashed rgba(13, 17, 23, 0.35);
+  border-radius: 12px;
+  background: #FFFFFF;
+}
 
+.modal-card.arrastrando {
+  outline: 4px dashed var(--quipu-blue, #3B5E94);
+  outline-offset: -10px;
+}
+
+.modal-card.arrastrando .aviso-arrastrar {
+  background: #B4DDF0;
+  border-color: var(--ink);
+}
 .lib-empty {
   text-align: center;
   padding: 28px 12px;
