@@ -203,6 +203,8 @@ window.QuipuStorage = (() => {
     renameDocument,
     getDocumentsByFolder,
     deleteDocument,
-    deleteFolder
+    deleteFolder,
+    saveFolderRecord,
+    getAllDocuments
   };
 })();
