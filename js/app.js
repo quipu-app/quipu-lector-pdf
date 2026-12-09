@@ -274,7 +274,88 @@ document.addEventListener('DOMContentLoaded', async () => {
     await window.QuipuStorage.createFolder(folderName, browsingFolderId);
     await renderLibraryView();
   });
+  // ==========================================
+  // AGREGAR VARIOS PDFs A LA CARPETA ABIERTA (arrastrando o con el botón)
+  // ==========================================
+  const avisoArrastrar = document.getElementById('avisoArrastrar');
+  const inputVariosPdfs = document.getElementById('inputVariosPdfs');
+  const tarjetaBiblioteca = libraryModal.querySelector('.modal-card');
+  const textoAvisoOriginal = avisoArrastrar.textContent;
+  let contadorArrastre = 0;
 
+  async function guardarVariosPdfsEnCarpeta(listaArchivos) {
+    const pdfs = Array.from(listaArchivos || []).filter(
+      (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+    );
+    const descartados = (listaArchivos ? listaArchivos.length : 0) - pdfs.length;
+    if (pdfs.length === 0) {
+      avisoArrastrar.textContent = '⚠️ Solo se pueden guardar archivos PDF';
+      setTimeout(() => { avisoArrastrar.textContent = textoAvisoOriginal; }, 3000);
+      return;
+    }
+
+    window.runQuipuTrafficLight(300);
+    const carpetaDestino = browsingFolderId;
+    let guardados = 0;
+
+    for (const archivo of pdfs) {
+      avisoArrastrar.textContent = `⏳ Guardando ${guardados + 1} de ${pdfs.length}: ${archivo.name}`;
+      try {
+        const bytes = new Uint8Array(await archivo.arrayBuffer());
+        await window.QuipuStorage.saveDocumentToFolder({
+          id: 'doc_' + Date.now() + '_' + Math.floor(Math.random() * 100000),
+          folderId: carpetaDestino,
+          fileName: archivo.name,
+          pdfBytes: bytes,
+          annotations: {},
+          currentPage: 1,
+          updatedAt: new Date().toLocaleString('es-AR')
+        });
+        guardados++;
+      } catch (err) {
+        console.error('No se pudo guardar', archivo.name, err);
+      }
+    }
+
+    await renderLibraryView();
+    let resumen = `✅ ${guardados} PDF${guardados === 1 ? '' : 's'} guardado${guardados === 1 ? '' : 's'} en esta carpeta`;
+    if (guardados < pdfs.length) resumen += ` · ${pdfs.length - guardados} con error`;
+    if (descartados > 0) resumen += ` · ${descartados} no eran PDF`;
+    avisoArrastrar.textContent = resumen;
+    setTimeout(() => { avisoArrastrar.textContent = textoAvisoOriginal; }, 4000);
+  }
+
+  // Botón "Agregar PDFs": abre el selector permitiendo elegir varios (sirve en el celular)
+  document.getElementById('btnAgregarPdfs').addEventListener('click', () => inputVariosPdfs.click());
+  inputVariosPdfs.addEventListener('change', async (e) => {
+    await guardarVariosPdfsEnCarpeta(e.target.files);
+    inputVariosPdfs.value = '';
+  });
+
+  // Arrastrar archivos sobre la ventana de carpetas
+  libraryModal.addEventListener('dragenter', (e) => {
+    e.preventDefault();
+    contadorArrastre++;
+    tarjetaBiblioteca.classList.add('arrastrando');
+  });
+  libraryModal.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+  libraryModal.addEventListener('dragleave', () => {
+    contadorArrastre = Math.max(0, contadorArrastre - 1);
+    if (contadorArrastre === 0) tarjetaBiblioteca.classList.remove('arrastrando');
+  });
+  libraryModal.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    contadorArrastre = 0;
+    tarjetaBiblioteca.classList.remove('arrastrando');
+    await guardarVariosPdfsEnCarpeta(e.dataTransfer.files);
+  });
+
+  // Si se suelta un archivo fuera de las zonas preparadas, que el navegador no lo abra encima de Quipu
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('drop', (e) => e.preventDefault());
   async function renderLibraryView() {
     const allFolders = await window.QuipuStorage.getAllFolders();
     const subFolders = await window.QuipuStorage.getFoldersByParent(browsingFolderId);
