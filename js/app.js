@@ -267,7 +267,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btnSaveInternal').addEventListener('click', async () => {
     // Si ya tiene carpeta asignada, guarda directo ahí; si es nuevo, abre carpetas para elegir dónde guardarlo
     if (currentDocId && currentDocFolderId) {
-      await saveCurrentDocIntoFolder(currentDocFolderId);
+      await saveCurrentDocIntoFolder(currentDocFolderId);  
+    // Con Drive conectado, cada "Guardar" sube enseguida (así el otro equipo recibe lo último)
+    sincronizarConDrive();
     } else {
       await openLibraryModal(true);
     }
@@ -373,6 +375,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btnAgregarPdfs').addEventListener('click', () => inputVariosPdfs.click());
   inputVariosPdfs.addEventListener('change', async (e) => {
     await guardarVariosPdfsEnCarpeta(e.target.files);
+    sincronizarConDrive();
     inputVariosPdfs.value = '';
   });
 
