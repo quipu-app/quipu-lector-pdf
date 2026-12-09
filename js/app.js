@@ -393,11 +393,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     contadorArrastre = Math.max(0, contadorArrastre - 1);
     if (contadorArrastre === 0) tarjetaBiblioteca.classList.remove('arrastrando');
   });
-  libraryModal.addEventListener('drop', async (e) => {
+    libraryModal.addEventListener('drop', async (e) => {
     e.preventDefault();
     contadorArrastre = 0;
     tarjetaBiblioteca.classList.remove('arrastrando');
     await guardarVariosPdfsEnCarpeta(e.dataTransfer.files);
+    sincronizarConDrive();
   });
 
   // Si se suelta un archivo fuera de las zonas preparadas, que el navegador no lo abra encima de Quipu
