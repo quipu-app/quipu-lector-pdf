@@ -274,7 +274,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await window.QuipuStorage.createFolder(folderName, browsingFolderId);
     await renderLibraryView();
   });
-  // ==========================================
+    // ==========================================
   // AGREGAR VARIOS PDFs A LA CARPETA ABIERTA (arrastrando o con el botón)
   // ==========================================
   const avisoArrastrar = document.getElementById('avisoArrastrar');
@@ -282,6 +282,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   const tarjetaBiblioteca = libraryModal.querySelector('.modal-card');
   const textoAvisoOriginal = avisoArrastrar.textContent;
   let contadorArrastre = 0;
+  let temporizadorAviso = null;
+
+  // Muestra un mensaje en el aviso y después vuelve al texto de siempre
+  function mostrarAviso(texto, volverEnMs = 0) {
+    clearTimeout(temporizadorAviso);
+    avisoArrastrar.textContent = texto;
+    avisoArrastrar.classList.add('con-mensaje');
+    if (volverEnMs > 0) {
+      temporizadorAviso = setTimeout(() => {
+        avisoArrastrar.textContent = textoAvisoOriginal;
+        avisoArrastrar.classList.remove('con-mensaje');
+      }, volverEnMs);
+    }
+  }
 
   async function guardarVariosPdfsEnCarpeta(listaArchivos) {
     const pdfs = Array.from(listaArchivos || []).filter(
@@ -289,8 +303,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     );
     const descartados = (listaArchivos ? listaArchivos.length : 0) - pdfs.length;
     if (pdfs.length === 0) {
-      avisoArrastrar.textContent = '⚠️ Solo se pueden guardar archivos PDF';
-      setTimeout(() => { avisoArrastrar.textContent = textoAvisoOriginal; }, 3000);
+      mostrarAviso('⚠️ Solo se pueden guardar archivos PDF', 3000);
       return;
     }
 
@@ -299,7 +312,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let guardados = 0;
 
     for (const archivo of pdfs) {
-      avisoArrastrar.textContent = `⏳ Guardando ${guardados + 1} de ${pdfs.length}: ${archivo.name}`;
+      mostrarAviso(`⏳ Guardando ${guardados + 1} de ${pdfs.length}: ${archivo.name}`);
       try {
         const bytes = new Uint8Array(await archivo.arrayBuffer());
         await window.QuipuStorage.saveDocumentToFolder({
@@ -321,8 +334,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let resumen = `✅ ${guardados} PDF${guardados === 1 ? '' : 's'} guardado${guardados === 1 ? '' : 's'} en esta carpeta`;
     if (guardados < pdfs.length) resumen += ` · ${pdfs.length - guardados} con error`;
     if (descartados > 0) resumen += ` · ${descartados} no eran PDF`;
-    avisoArrastrar.textContent = resumen;
-    setTimeout(() => { avisoArrastrar.textContent = textoAvisoOriginal; }, 4000);
+    mostrarAviso(resumen, 4000);
   }
 
   // Botón "Agregar PDFs": abre el selector permitiendo elegir varios (sirve en el celular)
@@ -356,10 +368,76 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Si se suelta un archivo fuera de las zonas preparadas, que el navegador no lo abra encima de Quipu
   window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('drop', (e) => e.preventDefault());
+
+  // ==========================================
+  // VISTA DE LA BIBLIOTECA: LISTA O CUADRÍCULA CON MINIATURAS (como Drive)
+  // ==========================================
+  const btnCambiarVista = document.getElementById('btnCambiarVista');
+  let vistaBiblioteca = 'lista';
+  try { vistaBiblioteca = localStorage.getItem('quipuVistaBiblioteca') || 'lista'; } catch (e) {}
+  const miniaturasGuardadas = new Map(); // id del doc + fecha -> imagen de la primera página
+
+  function actualizarBotonVista() {
+    const esCuadricula = vistaBiblioteca === 'cuadricula';
+    btnCambiarVista.textContent = esCuadricula ? '☰' : '▦';
+    btnCambiarVista.title = esCuadricula ? 'Ver como lista' : 'Ver como cuadrícula';
+  }
+  actualizarBotonVista();
+
+  btnCambiarVista.addEventListener('click', async () => {
+    vistaBiblioteca = vistaBiblioteca === 'cuadricula' ? 'lista' : 'cuadricula';
+    try { localStorage.setItem('quipuVistaBiblioteca', vistaBiblioteca); } catch (e) {}
+    actualizarBotonVista();
+    await renderLibraryView();
+  });
+
+  async function crearMiniatura(doc) {
+    const clave = doc.id + '|' + doc.updatedAt;
+    if (miniaturasGuardadas.has(clave)) return miniaturasGuardadas.get(clave);
+    if (!window.pdfjsLib) return null;
+    try {
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(doc.pdfBytes).slice() }).promise;
+      const pagina = await pdf.getPage(1);
+      const base = pagina.getViewport({ scale: 1 });
+      const viewport = pagina.getViewport({ scale: 240 / base.width });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
+      await pagina.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      const imagen = canvas.toDataURL('image/jpeg', 0.7);
+      pdf.destroy();
+      miniaturasGuardadas.set(clave, imagen);
+      return imagen;
+    } catch (err) {
+      miniaturasGuardadas.set(clave, null); // PDF que no se puede dibujar: queda el ícono
+      return null;
+    }
+  }
+
+  // Dibuja las miniaturas de a una, para no trabar la app con carpetas grandes
+  async function cargarMiniaturas(pendientes) {
+    for (const { doc, icono } of pendientes) {
+      if (!icono.isConnected) return; // se cambió de carpeta o de vista: cortar
+      const imagen = await crearMiniatura(doc);
+      if (imagen && icono.isConnected) {
+        icono.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = imagen;
+        img.alt = '';
+        icono.appendChild(img);
+      }
+    }
+  }
+
   async function renderLibraryView() {
     const allFolders = await window.QuipuStorage.getAllFolders();
     const subFolders = await window.QuipuStorage.getFoldersByParent(browsingFolderId);
     const docs = await window.QuipuStorage.getDocumentsByFolder(browsingFolderId);
+
+    // Orden natural como en Drive: "Semana 2" antes que "Semana 10"
+    const ordenNatural = (x, y) => x.localeCompare(y, 'es', { numeric: true, sensitivity: 'base' });
+    subFolders.sort((a, b) => ordenNatural(a.name, b.name));
+    docs.sort((a, b) => ordenNatural(a.fileName, b.fileName));
 
     // Construir ruta de navegación (Inicio > Materia > Unidad)
     const breadcrumbEl = document.getElementById('folderBreadcrumb');
@@ -401,9 +479,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Listar subcarpetas y archivos
     const listEl = document.getElementById('libraryList');
     listEl.innerHTML = '';
+    listEl.classList.toggle('vista-cuadricula', vistaBiblioteca === 'cuadricula');
+    const miniaturasPendientes = [];
 
     if (subFolders.length === 0 && docs.length === 0) {
-      listEl.innerHTML = `<div class="lib-empty">Esta carpeta está vacía.<br>Creá una subcarpeta o guardá tu PDF acá.</div>`;
+      listEl.innerHTML = `<div class="lib-empty">Esta carpeta está vacía.<br>Creá una subcarpeta, guardá tu PDF acá o arrastrá varios PDFs juntos.</div>`;
       return;
     }
 
@@ -412,7 +492,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       row.className = 'lib-item';
       row.innerHTML = `
         <div class="lib-item-main">
-          <span>📁</span>
+          <span class="lib-item-icono">📁</span>
           <div>
             <div class="lib-item-title">${fld.name}</div>
             <div class="lib-item-meta">Carpeta · ${fld.createdAt}</div>
@@ -448,7 +528,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       row.className = 'lib-item';
       row.innerHTML = `
         <div class="lib-item-main">
-          <span>📄</span>
+          <span class="lib-item-icono" data-doc="${doc.id}">📄</span>
           <div>
             <div class="lib-item-title">${doc.fileName}</div>
             <div class="lib-item-meta">Guardado: ${doc.updatedAt}</div>
@@ -485,6 +565,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
       listEl.appendChild(row);
     });
+
+    if (vistaBiblioteca === 'cuadricula') {
+      listEl.querySelectorAll('.lib-item-icono[data-doc]').forEach((icono) => {
+        const doc = docs.find((d) => d.id === icono.dataset.doc);
+        if (doc) miniaturasPendientes.push({ doc, icono });
+      });
+      cargarMiniaturas(miniaturasPendientes);
+    }
   }
 
   // Modal de Configuración
