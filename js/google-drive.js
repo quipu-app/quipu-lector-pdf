@@ -108,6 +108,90 @@ window.QuipuDrive = (() => {
     return isNaN(iso) ? 0 : iso;
   }
 
+  // ==========================================
+  // JUNTAR RESALTADOS Y POST-ITS DE DOS VERSIONES DEL MISMO PDF
+  // ==========================================
+  // Cada trazo u objeto tiene una "clave": su id, o (en los trazos viejos sin id) una huella de su contenido
+  function claveDeAnotacion(item) {
+    if (item && item.id) return 'id:' + item.id;
+    const texto = JSON.stringify(item);
+    let huella = 5381;
+    for (let i = 0; i < texto.length; i++) {
+      huella = ((huella << 5) + huella + texto.charCodeAt(i)) | 0;
+    }
+    return 'h:' + huella + ':' + texto.length;
+  }
+
+  // Suma las anotaciones de las dos versiones, página por página.
+  // Lo que se borró a propósito en cualquiera de las dos (lista "borrados") no vuelve.
+  // Si un post-it existe en las dos, queda el de la versión más nueva (por si se editó su texto).
+  function fusionarAnotaciones(anotacionesA, anotacionesB, bEsLaMasNueva = true) {
+    const vieja = (bEsLaMasNueva ? anotacionesA : anotacionesB) || {};
+    const nueva = (bEsLaMasNueva ? anotacionesB : anotacionesA) || {};
+    const resultado = {};
+    const paginas = new Set([...Object.keys(vieja), ...Object.keys(nueva)]);
+
+    paginas.forEach((pagina) => {
+      const pv = vieja[pagina] || {};
+      const pn = nueva[pagina] || {};
+      const borrados = new Set([...(pv.borrados || []), ...(pn.borrados || [])]);
+
+      const juntar = (listaVieja = [], listaNueva = []) => {
+        const porClave = new Map();
+        listaVieja.forEach((item) => porClave.set(claveDeAnotacion(item), item));
+        listaNueva.forEach((item) => porClave.set(claveDeAnotacion(item), item));
+        return [...porClave.entries()]
+          .filter(([clave]) => !borrados.has(clave))
+          .map(([, item]) => item);
+      };
+
+      resultado[pagina] = {
+        strokes: juntar(pv.strokes, pn.strokes),
+        objects: juntar(pv.objects, pn.objects),
+        borrados: [...borrados]
+      };
+    });
+    return resultado;
+  }
+
+  // "Firma" de las anotaciones: sirve para saber si dos versiones tienen lo mismo, sin importar el orden
+  function firmaDeAnotaciones(anotaciones) {
+    const partes = [];
+    Object.keys(anotaciones || {}).forEach((pagina) => {
+      const pg = anotaciones[pagina] || {};
+      (pg.strokes || []).forEach((t) => partes.push(pagina + '|t|' + claveDeAnotacion(t)));
+      (pg.objects || []).forEach((o) => partes.push(pagina + '|o|' + JSON.stringify(o)));
+      (pg.borrados || []).forEach((c) => partes.push(pagina + '|b|' + c));
+    });
+    return partes.sort().join('\n');
+  }
+
+  // Junta la versión de este equipo con la de Drive y guarda el resultado donde haga falta
+  async function fusionarYGuardar(appFolderId, local, remoto, remoteFileId) {
+    const remotoEsMasNuevo = fechaEnMs(remoto.updatedAt) > fechaEnMs(local.updatedAt);
+    const base = remotoEsMasNuevo
+      ? { ...remoto, pdfBytes: base64ToUint8(remoto.pdfBase64) }
+      : local;
+    const anotaciones = fusionarAnotaciones(local.annotations, remoto.annotations, remotoEsMasNuevo);
+    const firma = firmaDeAnotaciones(anotaciones);
+    const sumoAlgo = firma !== firmaDeAnotaciones(base.annotations);
+
+    const juntado = {
+      id: local.id,
+      folderId: base.folderId || 'root',
+      fileName: base.fileName,
+      pdfBytes: base.pdfBytes,
+      annotations: anotaciones,
+      currentPage: base.currentPage || 1,
+      // Si al juntar se sumó algo de la otra versión, es una versión nueva: lleva fecha de ahora,
+      // así el otro equipo se entera y la baja en su próxima sincronización
+      updatedAt: sumoAlgo ? new Date().toLocaleString('es-AR') : base.updatedAt
+    };
+
+    await window.QuipuStorage.saveDocumentToFolder(juntado);
+    await subirDocumento(appFolderId, juntado, remoteFileId);
+  }
+
   // Sube un documento: actualiza el archivo si ya existe en Drive, o lo crea
   async function subirDocumento(appFolderId, doc, remoteFileId) {
     const serialized = JSON.stringify({
@@ -257,30 +341,14 @@ window.QuipuDrive = (() => {
       const msLocal = fechaEnMs(local.updatedAt);
       const etiqueta = rFile.appProperties && rFile.appProperties.actualizado;
 
-      if (etiqueta) {
-        const msRemoto = Number(etiqueta);
-        if (msRemoto > msLocal) await bajarDocumento(rFile.id);
-        else if (msLocal > msRemoto) await subirDocumento(appFolderId, local, rFile.id);
-        // Si son iguales, ya está al día: no se sube ni se baja nada
-      } else {
-        // Archivo de la versión anterior (sin etiqueta de fecha): se baja para comparar
-        const dlRes = await driveFetch(`https://www.googleapis.com/drive/v3/files/${rFile.id}?alt=media`);
-        const remoteDoc = await dlRes.json();
-        if (fechaEnMs(remoteDoc.updatedAt) > msLocal) {
-          await window.QuipuStorage.saveDocumentToFolder({
-            id: remoteDoc.id,
-            folderId: remoteDoc.folderId || 'root',
-            fileName: remoteDoc.fileName,
-            pdfBytes: base64ToUint8(remoteDoc.pdfBase64),
-            annotations: remoteDoc.annotations || {},
-            currentPage: remoteDoc.currentPage || 1,
-            updatedAt: remoteDoc.updatedAt
-          });
-        } else {
-          // La de este equipo es igual o más nueva: se sube y queda con etiqueta
-          await subirDocumento(appFolderId, local, rFile.id);
-        }
-      }
+      // Misma fecha en los dos lados: ya está al día, no se toca
+      if (etiqueta && Number(etiqueta) === msLocal) continue;
+
+      // Fechas distintas: se baja la de Drive y se JUNTAN los resaltados de las dos
+      // (antes la más nueva reemplazaba entera a la otra y se perdían cosas)
+      const dlRes = await driveFetch(`https://www.googleapis.com/drive/v3/files/${rFile.id}?alt=media`);
+      const remoteDoc = await dlRes.json();
+      await fusionarYGuardar(appFolderId, local, remoteDoc, rFile.id);
     }
 
     // 5. Los que están solo en este equipo se suben
@@ -318,5 +386,5 @@ window.QuipuDrive = (() => {
     });
   }
 
-  return { init, signIn, isConnected, syncAll };
+  return { init, signIn, isConnected, syncAll, claveDeAnotacion, fusionarAnotaciones };
 })();
