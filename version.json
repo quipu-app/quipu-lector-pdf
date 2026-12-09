@@ -1,5 +1,5 @@
 {
-  "version": "1.0.4",
+  "version": "1.0.5",
   "fecha": "2026-12-09",
-  "notas": "Nombres largos se cortan dentro de la tarjeta y botón de vista más visible"
+  "notas": "La sincronización junta los resaltados de todos tus equipos y sube sola al guardar"
 }
