@@ -297,11 +297,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btnOpenLibraryViewer').addEventListener('click', () => openLibraryModal(true));
   document.getElementById('btnCloseLibraryModal').addEventListener('click', () => libraryModal.classList.add('hidden'));
 
-  btnSaveHere.addEventListener('click', async () => {
+   btnSaveHere.addEventListener('click', async () => {
     await saveCurrentDocIntoFolder(browsingFolderId);
     libraryModal.classList.add('hidden');
+    sincronizarConDrive();
   });
-
   document.getElementById('btnNewFolder').addEventListener('click', async () => {
     const folderName = prompt('Nombre de la nueva carpeta o subcarpeta:');
     if (!folderName || !folderName.trim()) return;
