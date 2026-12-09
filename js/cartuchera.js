@@ -87,6 +87,8 @@ window.QuipuCartuchera = (() => {
     toolState.isDrawing = true;
 
     toolState.currentStroke = {
+      id: 'tr_' + Date.now() + '_' + Math.floor(Math.random() * 100000),
+      type: tool, // 'highlight', 'underline', 'pen', 'recall'
       type: tool, // 'highlight', 'underline', 'pen', 'recall'
       color: toolState.color,
       size: tool === 'highlight' ? Math.max(toolState.size * 3, 18) : toolState.size,
@@ -169,13 +171,23 @@ window.QuipuCartuchera = (() => {
     window.QuipuVisor.persistNow();
   }
 
+    // Anota en la página lo que se borró a propósito, para que al sincronizar no vuelva desde otro equipo
+  function anotarBorrado(pageData, item) {
+    if (!item || !window.QuipuDrive || !window.QuipuDrive.claveDeAnotacion) return;
+    if (!pageData.borrados) pageData.borrados = [];
+    const clave = window.QuipuDrive.claveDeAnotacion(item);
+    if (!pageData.borrados.includes(clave)) pageData.borrados.push(clave);
+  }
+
   function eraseNear(nx, ny) {
     const pageNum = window.QuipuVisor.state.currentPage;
     const pageData = window.QuipuVisor.ensurePageData(pageNum);
 
     const beforeLen = pageData.strokes.length;
     pageData.strokes = pageData.strokes.filter((st) => {
-      return !st.points.some((p) => Math.hypot(p.x - nx, p.y - ny) < 0.035);
+      const tocado = st.points.some((p) => Math.hypot(p.x - nx, p.y - ny) < 0.035);
+      if (tocado) anotarBorrado(pageData, st);
+      return !tocado;
     });
 
     if (pageData.strokes.length !== beforeLen) {
@@ -190,8 +202,10 @@ window.QuipuCartuchera = (() => {
     const pageData = window.QuipuVisor.ensurePageData(last.pageNum);
 
     if (last.kind === 'stroke') {
-      pageData.strokes.pop();
-    } else if (last.kind === 'object') {
+      anotarBorrado(pageData, pageData.strokes.pop());
+    } 
+    else if (last.kind === 'object') {
+      anotarBorrado(pageData, pageData.objects.find((o) => o.id === last.id));
       pageData.objects = pageData.objects.filter((o) => o.id !== last.id);
     }
 
@@ -375,6 +389,7 @@ window.QuipuCartuchera = (() => {
 
   function removeObject(pageNum, objId) {
     const pageData = window.QuipuVisor.ensurePageData(pageNum);
+    anotarBorrado(pageData, pageData.objects.find((o) => o.id === objId));
     pageData.objects = pageData.objects.filter((o) => o.id !== objId);
     redrawPage(pageNum);
     window.QuipuVisor.persistNow();
