@@ -579,7 +579,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       row.querySelector('.lib-item-main').addEventListener('click', async () => {
         libraryModal.classList.add('hidden');
         await openDocumentBytes(doc.pdfBytes, doc.fileName, doc.annotations, doc.currentPage, doc);
+        await window.QuipuStorage.renameDocument(doc.id, finalName);
+          if (currentDocId === doc.id) {
+            window.QuipuVisor.state.fileName = finalName;
+            document.getElementById('docTitle').textContent = finalName;
+          }
+          await renderLibraryView();
+          sincronizarConDrive();
       });
+      
       row.querySelector('.btn-rename-doc').addEventListener('click', async (e) => {
         e.stopPropagation();
         const updated = prompt('Nuevo nombre para el archivo:', doc.fileName);
