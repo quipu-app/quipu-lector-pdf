@@ -738,3 +738,49 @@
     padding: 6px;
   }
 }
+
+/* Celular parado: carcasa finita y cada barra en UNA sola fila que se desliza con el dedo,
+   así la hoja ocupa casi toda la pantalla */
+@media (orientation: portrait) and (max-width: 639px) {
+  .quipu-device {
+    padding: 6px 8px;
+  }
+  .device-header,
+  .device-footer {
+    zoom: 0.6;
+  }
+  svg.corner {
+    width: 48px;
+    height: 48px;
+  }
+  .side-rail {
+    width: 8px;
+  }
+  .screen-bezel {
+    margin: 0 4px;
+    padding: 5px;
+  }
+  .viewer-topbar,
+  .cartuchera-bar {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 5px 6px;
+    gap: 5px;
+  }
+  .viewer-topbar::-webkit-scrollbar,
+  .cartuchera-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .viewer-topbar > *,
+  .cartuchera-bar > *,
+  .topbar-left > *,
+  .topbar-center > *,
+  .topbar-right > * {
+    flex-shrink: 0;
+  }
+  .pdf-scroll-area {
+    padding: 6px;
+  }
+}
