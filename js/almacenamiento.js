@@ -133,7 +133,8 @@ window.QuipuStorage = (() => {
         putReq.onsuccess = () => resolve(true);
         putReq.onerror = () => reject(putReq.error);
       };
-
+        doc.fileName = newFileName.trim();
+        doc.updatedAt = new Date().toLocaleString('es-AR');
       getReq.onerror = () => reject(getReq.error);
     });
   }
