@@ -540,9 +540,9 @@ document.addEventListener('DOMContentLoaded', async () => {
           <button type="button" class="icon-btn btn-del-fld" title="Eliminar carpeta">🗑️</button>
         </div>
       `;
-      row.querySelector('.lib-item-main').addEventListener('click', () => {
-        browsingFolderId = fld.id;
-        renderLibraryView();
+      row.querySelector('.lib-item-main').addEventListener('click', async () => {
+        libraryModal.classList.add('hidden');
+        await openDocumentBytes(doc.pdfBytes, doc.fileName, doc.annotations, doc.currentPage, doc);
       });
       row.querySelector('.btn-rename-fld').addEventListener('click', async (e) => {
         e.stopPropagation();
