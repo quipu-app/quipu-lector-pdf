@@ -115,7 +115,7 @@ window.QuipuStorage = (() => {
     });
   }
 
-  async function renameDocument(docId, newFileName) {
+    async function renameDocument(docId, newFileName) {
     const db = await openDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_DOCS, 'readwrite');
@@ -129,16 +129,15 @@ window.QuipuStorage = (() => {
           return;
         }
         doc.fileName = newFileName.trim();
+        doc.updatedAt = new Date().toLocaleString('es-AR');
         const putReq = store.put(doc);
         putReq.onsuccess = () => resolve(true);
         putReq.onerror = () => reject(putReq.error);
       };
-        doc.fileName = newFileName.trim();
-        doc.updatedAt = new Date().toLocaleString('es-AR');
+
       getReq.onerror = () => reject(getReq.error);
     });
   }
-
   async function getDocumentsByFolder(folderId = 'root') {
     const db = await openDB();
     return new Promise((resolve) => {
