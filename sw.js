@@ -9,6 +9,7 @@ const ASSETS_TO_CACHE = [
   './css/herramientas.css',
   './js/app.js',
   './js/pdf-visor.js',
+  './js/zoom-dedos.js',
   './js/cartuchera.js',
   './js/paginas-manager.js',
   './js/exportar-pdf.js',
