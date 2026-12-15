@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quipu-pdf-v1.0.12';
+const CACHE_NAME = 'quipu-pdf-v1.0.13';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
