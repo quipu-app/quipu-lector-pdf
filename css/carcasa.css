@@ -69,8 +69,8 @@ svg.corner {
 
 @media (min-width: 640px) {
   svg.corner {
-    width: 82px;
-    height: 82px;
+    width: 62px;
+    height: 62px;
   }
 }
 
