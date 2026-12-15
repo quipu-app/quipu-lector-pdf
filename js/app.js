@@ -10,6 +10,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   const ledGreen = document.getElementById('ledGreen');
   const lensOuter = document.querySelector('.lens-outer');
 
+  // Vista de la biblioteca (lista o cuadrícula): se prepara al principio para que
+  // la biblioteca se pueda dibujar en cualquier momento, aunque Drive sincronice muy rápido
+  const btnCambiarVista = document.getElementById('btnCambiarVista');
+  let vistaBiblioteca = 'lista';
+  try { vistaBiblioteca = localStorage.getItem('quipuVistaBiblioteca') || 'lista'; } catch (e) {}
+  const miniaturasGuardadas = new Map(); // id del doc + fecha -> imagen de la primera página
+
   let lensTimer = null;
   let trafficTimer1 = null;
   let trafficTimer2 = null;
@@ -408,11 +415,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ==========================================
   // VISTA DE LA BIBLIOTECA: LISTA O CUADRÍCULA CON MINIATURAS (como Drive)
   // ==========================================
-  const btnCambiarVista = document.getElementById('btnCambiarVista');
-  let vistaBiblioteca = 'lista';
-  try { vistaBiblioteca = localStorage.getItem('quipuVistaBiblioteca') || 'lista'; } catch (e) {}
-  const miniaturasGuardadas = new Map(); // id del doc + fecha -> imagen de la primera página
-
   function actualizarBotonVista() {
     const esCuadricula = vistaBiblioteca === 'cuadricula';
     btnCambiarVista.textContent = esCuadricula ? '☰' : '▦';
