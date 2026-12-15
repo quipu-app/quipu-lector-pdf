@@ -7,6 +7,7 @@ const ASSETS_TO_CACHE = [
   './css/carcasa.css',
   './css/pantalla.css',
   './css/herramientas.css',
+  './assets/placa-estudio.png',
   './js/app.js',
   './js/pdf-visor.js',
   './js/zoom-dedos.js',
