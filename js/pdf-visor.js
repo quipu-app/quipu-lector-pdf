@@ -134,7 +134,15 @@ window.QuipuVisor = (() => {
     area.scrollLeft = proporcionX * area.scrollWidth - area.clientWidth / 2;
     area.scrollTop = proporcionY * area.scrollHeight - area.clientHeight / 2;
   }
-
+  // Zoom libre (lo usa el pellizco con dos dedos): cualquier valor entre 50% y 250%
+  async function zoomA(nuevoZoom) {
+    if (!state.pdfDoc) return;
+    state.zoom = Math.min(Math.max(nuevoZoom, 0.5), 2.5);
+    state.zoomManual = true;
+    updateZoomLabel();
+    await renderCurrentPage();
+  }
+  
   // Vuelve a "ajustar al ancho" (por ejemplo, al tocar el porcentaje)
   async function ajustarAlAncho() {
     if (!state.pdfDoc) return;
@@ -218,6 +226,7 @@ window.QuipuVisor = (() => {
     renderCurrentPage,
     goToPage,
     changeZoom,
+    zoomA,
     ajustarAlAncho,
     toggleReadAloud,
     stopSpeech,
