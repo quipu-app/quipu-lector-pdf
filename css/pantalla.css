@@ -238,6 +238,41 @@
 /* Modos de lectura (Normal / Sepia / Noche) */
 .mode-sepia .page-wrapper {
   filter: sepia(0.42) contrast(0.96) brightness(0.95);
+
+
+/* ===== Pantalla de inicio con la marca Quipu Estudio ===== */
+.welcome-state {
+  flex-direction: column;
+}
+.welcome-card {
+  margin: auto 0;
+}
+.welcome-logo {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin: 0 auto 12px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+}
+.welcome-credit {
+  flex-shrink: 0;
+  margin-top: 12px;
+  text-align: center;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.4px;
+  color: #2C4875;
+}
+@media (max-height: 480px) {
+  .welcome-logo {
+    max-width: 130px;
+    margin-bottom: 6px;
+  }
+  .welcome-credit {
+    margin-top: 6px;
+  }
+}
 }
 
 .mode-night .page-wrapper {
