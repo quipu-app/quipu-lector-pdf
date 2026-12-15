@@ -235,10 +235,9 @@
   pointer-events: none;
 }
 
-/* Modos de lectura (Normal / Sepia / Noche) */
 .mode-sepia .page-wrapper {
   filter: sepia(0.42) contrast(0.96) brightness(0.95);
-
+}
 
 /* ===== Pantalla de inicio con la marca Quipu Estudio ===== */
 .welcome-state {
@@ -272,7 +271,6 @@
   .welcome-credit {
     margin-top: 6px;
   }
-}
 }
 
 .mode-night .page-wrapper {
