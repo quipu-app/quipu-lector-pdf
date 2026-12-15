@@ -78,8 +78,9 @@
           <!-- Estado Inicial: Pantalla celeste limpia + Acceso a Carpetas -->
           <div id="welcomeState" class="welcome-state">
             <div class="welcome-card">
-              <p class="welcome-title">Abrí o arrastrá tu apunte PDF</p>
-              <p class="welcome-sub">Organizá tus apuntes en carpetas, subrayá, pegá post-its y guardá tu progreso en Quipu.</p>
+              <img class="welcome-logo" src="assets/placa-estudio.png" alt="Quipu Estudio">
+              <p class="welcome-title">Lector de PDF</p>
+              <p class="welcome-sub">Abrí o arrastrá tu apunte PDF, o buscalo en tus carpetas.</p>
               <div class="welcome-actions">
                 <button id="btnOpenPdf" type="button" class="pill-btn pill-primary">
                   📂 Abrir archivo PDF
@@ -89,7 +90,8 @@
                 </button>
               </div>
             </div>
-            <input type="file" id="fileInput" accept="application/pdf" class="hidden">
+            <p class="welcome-credit">Desarrollado por <strong>Quipu Estudio</strong></p>
+            <input type="file" id="fileInput"
             <input type="file" id="mergeFileInput" accept="application/pdf" class="hidden">
           </div>
 
