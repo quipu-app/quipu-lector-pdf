@@ -743,23 +743,52 @@
    así la hoja ocupa casi toda la pantalla */
 @media (orientation: portrait) and (max-width: 639px) {
   .quipu-device {
-    padding: 6px 8px;
+    padding: 4px 5px;
   }
   .device-header,
   .device-footer {
     zoom: 0.6;
   }
   svg.corner {
-    width: 48px;
-    height: 48px;
+    width: 34px;
+    height: 34px;
   }
   .side-rail {
-    width: 8px;
+    width: 6px;
   }
   .screen-bezel {
-    margin: 0 4px;
-    padding: 5px;
+    margin: 0 3px;
+    padding: 3px;
+    border-radius: 14px;
   }
+  .screen-inner {
+    padding: 2px;
+    border-radius: 10px;
+  }
+  .viewer-topbar,
+  .cartuchera-bar {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 5px 6px;
+    gap: 5px;
+  }
+  .viewer-topbar::-webkit-scrollbar,
+  .cartuchera-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .viewer-topbar > *,
+  .cartuchera-bar > *,
+  .topbar-left > *,
+  .topbar-center > *,
+  .topbar-right > * {
+    flex-shrink: 0;
+  }
+  .pdf-scroll-area {
+    padding: 6px;
+  }
+}
   .viewer-topbar,
   .cartuchera-bar {
     flex-wrap: nowrap;
